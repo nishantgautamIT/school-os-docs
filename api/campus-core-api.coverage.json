@@ -7,13 +7,14 @@
     "GET /v1/schools/{tenantId}",
     "GET /v1/schools/{tenantId}/enrolments/{enrolmentId}/progress",
     "GET /v1/schools/{tenantId}/teaching-assignments/{assignmentId}/review-queue",
-    "POST /v1/schools/{tenantId}/teaching-assignments/{assignmentId}/submissions/{submissionId}/review"
+    "POST /v1/schools/{tenantId}/teaching-assignments/{assignmentId}/submissions/{submissionId}/review",
+    "POST /v1/schools/{tenantId}/teaching-assignments/{assignmentId}/catchup-packs/{packId}/review"
   ],
   "sources": {
     "src/app.ts": "4543c033a9bd61cad484a923868a0afbdbff6ccb54eac067278e4a349768d62b",
     "src/identity/transport.ts": "5d62ac7595e5d506374fff132458f155965a902480e33341da2466d43cdba0d6",
-    "src/identity/client.ts": "a7f8f26fc004e8482961907d86b5e67e86b971812a3f9e4195637958c8ff180c",
-    "src/identity/school-api.ts": "f969e095af1150996c305f8938f256e661463e4f4b5f5dac7d2afc58cfb8aca6",
+    "src/identity/client.ts": "1b9f8f2421552a415ee7523e179d5e99e3f6f5749ff9dd560705ff31c271b2e2",
+    "src/identity/school-api.ts": "0f7f3d606119c25089c099964dac177e9b0db33a7580555d3db651f305886757",
     "src/identity/main.ts": "7ec1487c88a5bb850f2f2cafbd7c047f8d408ebb76438edc3348a7964eeb247e",
     "src/identity/membership-proof.ts": "67df23d495effcf7e6e1fd4477cab10edcdb65d67ae45f5d231f8b7a713fdfe9",
     "src/learning/teacher-api.ts": "d0c426ea43a083b40327b1e6f97749573041882fce7001b35bf5fccac371e5ef",
@@ -27,6 +28,10 @@
     "src/learning/teacher-review-route.ts": "9cbf69b5c15810b86abba904e8d9dd3e9d864243ec02202c4723e30244ba54c3",
     "src/learning/teacher-review-api.ts": "517a7efdeb65105e3f3034d11d0dac735fa7768de3cc6bf5e492f12a1bf4bf42",
     "db/migrations/0016_authenticated_teacher_review_write.sql": "ca0e5218bf7b0c549d6cfabf14a6af912f1fd1bab5fb9db859e41c03895d2a6b",
-    "db/migrations/0017_teacher_review_write_guards.sql": "c39a437c76ca679f0dc4cc03d3394af023904fd71cd593ee3f17fb575d26d8da"
+    "db/migrations/0017_teacher_review_write_guards.sql": "c39a437c76ca679f0dc4cc03d3394af023904fd71cd593ee3f17fb575d26d8da",
+    "src/learning/teacher-catchup-review-route.ts": "bfaa6bb5faeb7ad21b29a16a0c2fc216fa81d974e3916cf1354d6bfb2fec4584",
+    "src/learning/teacher-catchup-review-api.ts": "ff004cea43d95ee6d182602d7ffadc4b79c20c043949bab250534ff341b91178",
+    "db/migrations/0018_authenticated_teacher_catchup_review.sql": "9a7656dd2a846535b056c83c853b4473fbdb796530933cf7779ec24d10e88c28",
+    "db/migrations/0019_teacher_catchup_receipt_lookup.sql": "a51f926ee101e0be929e14ffa93fc618d8c49d1a95a0e4c3ba22a7ef3f9aa443"
   }
 }
