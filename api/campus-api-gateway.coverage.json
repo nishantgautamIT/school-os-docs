@@ -17,13 +17,23 @@
     "HEAD /schools/{slug}/{page}",
     "POST /api/schools/{tenantId}/teaching-assignments/{assignmentId}/submissions/{submissionId}/review",
     "POST /schools/{slug}/enquiries",
-    "POST /api/schools/{tenantId}/teaching-assignments/{assignmentId}/catchup-packs/{packId}/review"
+    "POST /api/schools/{tenantId}/teaching-assignments/{assignmentId}/catchup-packs/{packId}/review",
+    "POST /api/auth/login",
+    "GET /api/auth/session",
+    "GET /api/auth/memberships",
+    "POST /api/auth/switch-school",
+    "POST /api/auth/logout",
+    "POST /api/auth/login",
+    "GET /api/auth/session",
+    "GET /api/auth/memberships",
+    "POST /api/auth/switch-school",
+    "POST /api/auth/logout"
   ],
   "sources": {
-    "src/gateway.ts": "71726e8a9d529c36b02616a3cded820e24862d84a28d813aebfafff025fcd647",
-    "src/config.ts": "34fdfe1da72067dc9738adf17b74ff4a616d0ced8f6026f25c3ef40ef371aed3",
+    "src/gateway.ts": "383b1fefe918d84ce9e0bc405b4980727d665386e8b73bfcf9969bc018bd7f6e",
+    "src/config.ts": "58a376429b1f63741faf3886317818dd66e4d5f716c25d5af206630b7cf33b09",
     "src/upstream.ts": "06f77285668b588aebc2138691fc9e4f64745815a5ebc8ec84ade94af9da0a40",
-    "src/limiter.ts": "eab47752e9164108af8e8657ea1fe24013128c277730307edef045810afce240",
+    "src/limiter.ts": "41f605f55a93109e70307ec9a54635bd91f77501054648a6442487fe81ebb483",
     "src/enquiries/client.ts": "cbd46efa307f5bb7da8f336f16811310be0fc1499821e5723887ccbfd6741b21",
     "src/enquiries/body.ts": "824aa5879d2901dfb8400eec2aa198af78d5d0c1842bbfadee262c17b556ee09",
     "src/enquiries/protocol.ts": "e03699fe1909b39eb0f702a0ba4a5a06735b1ed5bbd9ad62dced3f339c0c1d76",
@@ -32,6 +42,8 @@
     "src/core/teacher-queue.ts": "8894aa46b592bad081524bfe92cd93e78dd9c50afb1cf503fa75251680d49c84",
     "src/core/guardian-progress.ts": "ac8445aedf6cc911f93daa5469c36d88c50d1a893d222c74e37348be19f4fa7b",
     "src/core/teacher-review.ts": "d40480e258cf465009cb92cf3a1a345d05886cf9731d2685d2b2265ff5fd6658",
-    "src/core/teacher-catchup-review.ts": "850aaebc452f5c97c13c35a041f3dda2212ae3d945bdd6a105bc67e8fe7fb081"
+    "src/core/teacher-catchup-review.ts": "850aaebc452f5c97c13c35a041f3dda2212ae3d945bdd6a105bc67e8fe7fb081",
+    "src/auth/client.ts": "0e599f7754701d0596214be48c66a987c691b12387297719522ad03477d46f3e",
+    "src/auth/protocol.ts": "e59ce481188bc1179311a84f8b86cecf9c442de23264f321956c6b6bda40c4dd"
   }
 }
