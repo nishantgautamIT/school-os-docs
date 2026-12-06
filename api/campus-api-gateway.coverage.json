@@ -23,14 +23,15 @@
     "GET /api/auth/memberships",
     "POST /api/auth/switch-school",
     "POST /api/auth/logout",
-    "POST /api/auth/login",
-    "GET /api/auth/session",
-    "GET /api/auth/memberships",
-    "POST /api/auth/switch-school",
-    "POST /api/auth/logout"
+    "GET /api/schools/{tenantId}/iam/memberships",
+    "GET /api/schools/{tenantId}/iam/memberships/{membershipId}",
+    "GET /api/schools/{tenantId}/iam/roles/assignable",
+    "PUT /api/schools/{tenantId}/iam/memberships/{membershipId}/roles",
+    "POST /api/schools/{tenantId}/iam/memberships/{membershipId}/status",
+    "POST /api/schools/{tenantId}/iam/memberships/{membershipId}/invitation/resend"
   ],
   "sources": {
-    "src/gateway.ts": "383b1fefe918d84ce9e0bc405b4980727d665386e8b73bfcf9969bc018bd7f6e",
+    "src/gateway.ts": "0bafaba023b38347fc71dec2200960cf18b2d8eb242a13ee4765f3f11a471770",
     "src/config.ts": "58a376429b1f63741faf3886317818dd66e4d5f716c25d5af206630b7cf33b09",
     "src/upstream.ts": "06f77285668b588aebc2138691fc9e4f64745815a5ebc8ec84ade94af9da0a40",
     "src/limiter.ts": "41f605f55a93109e70307ec9a54635bd91f77501054648a6442487fe81ebb483",
@@ -44,6 +45,8 @@
     "src/core/teacher-review.ts": "d40480e258cf465009cb92cf3a1a345d05886cf9731d2685d2b2265ff5fd6658",
     "src/core/teacher-catchup-review.ts": "850aaebc452f5c97c13c35a041f3dda2212ae3d945bdd6a105bc67e8fe7fb081",
     "src/auth/client.ts": "0e599f7754701d0596214be48c66a987c691b12387297719522ad03477d46f3e",
-    "src/auth/protocol.ts": "e59ce481188bc1179311a84f8b86cecf9c442de23264f321956c6b6bda40c4dd"
+    "src/auth/protocol.ts": "e59ce481188bc1179311a84f8b86cecf9c442de23264f321956c6b6bda40c4dd",
+    "src/admin/client.ts": "7e3e9afd49ad537974020aa70c40684fb4eda808d81c0b2abbfd1c3f8681e994",
+    "src/admin/protocol.ts": "72d65e1836780a933bfed5b424f17f91a3b50c546f298275aed94313dc793a07"
   }
 }
