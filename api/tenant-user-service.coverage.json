@@ -12,10 +12,10 @@
     "POST /internal/v1/membership-admin"
   ],
   "sources": {
-    "src/app.ts": "7c221e52139e9c9cd58566c84da93b7b4cbd22b79901fc636ea9cd61c60e0b73",
+    "src/app.ts": "0628e25643d3193fdc7a65747fb071484fadbcdba0665f4cd187f2e07928ab56",
     "src/auth/http.ts": "87603a50c2d7ecd1c8d3acf453c21cd349bd296cc783432ce07a6c7d3d690d21",
-    "src/auth/settings.ts": "17930acaf22b26036f105dac0a2a8f87682e43821166a8231ae92ee0581de838",
-    "src/auth/service.ts": "8cbdafa1331b8e463fe23c10a5fb7bbd195d2e737f2edbbe16e9093fe7c28e61",
+    "src/auth/settings.ts": "4ec8d7cd5ccf149a16d4832f6ae5a135ad13c4b2f7d674cd640cf5b593f86f18",
+    "src/auth/service.ts": "c63169d880183834fb73e7255a430d0de2c04ca9e4bb118c52c7a2e065445512",
     "src/auth/crypto.ts": "7f53efe4d55374cb3bae3defc25ddbe09f83890947d9d1ce6ae81e88c49912ab",
     "src/auth/abuse.ts": "acb30c32a1c154dfdae453767aec2c532c0575a165fb92759bead643f5a67bd1",
     "src/auth/delivery.ts": "636393d3ce9f27a2a728db0d25865157bbc589418b3b497bd4d6f2bd5a0471cf",
@@ -41,6 +41,10 @@
     "src/internal/browser-main.ts": "0e51c1972f81be7d25e47a038d7ca2bae747bfe61f967ca37583dd7cd6c5fdbd",
     "src/admin/protocol.ts": "17d26d05631416e8253f2f3dd1e0db301014329a07890eb522ccd3676b20c7ad",
     "src/admin/database.ts": "ad0ef03dcfdbde5895cf0b21648a4e784e43ac8e8e2072169f470a7b2851375e",
-    "db/migrations/0016_membership_admin.sql": "6e62895f05f084d08b711490045ba9f63a7b5238104356b97adf8396c2dcc873"
+    "db/migrations/0016_membership_admin.sql": "6e62895f05f084d08b711490045ba9f63a7b5238104356b97adf8396c2dcc873",
+    "src/auth/outbox.ts": "55b38ab4b02a8a420ed7fc1254e22caa54dc07286386d7d2c78120d4f4981705",
+    "db/migrations/0017_auth_delivery_outbox.sql": "422d3362e5d66daeabc3630e4565611275cdaf77e1d1ee02638e2e1e35fb9431",
+    "db/migrations/0018_auth_delivery_worker.sql": "61c80b04ee5182c63a0426c7002f4d722ad30e598920c68428d0659cfde96395",
+    "src/auth/delivery-worker.ts": "1cbf26ce39226a6d4cf9388f39f6e024bbaf35900127b3f74d8ab0aa62e6739d"
   }
 }
