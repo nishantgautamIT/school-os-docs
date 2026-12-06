@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F02 · Invitation and recovery delivery — implementation plan</title>
+<style>
+:root{color-scheme:light;--ink:#17283e;--muted:#53647a;--line:#dce4ee;--blue:#245bb1;--paper:#fff;--bg:#f3f6fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,sans-serif}header{padding:48px max(24px,calc((100vw - 1120px)/2));background:#14283e;color:#fff}header p{max-width:850px;color:#d9e5f3}h1{font-size:clamp(30px,4vw,46px);line-height:1.15;max-width:950px;margin:18px 0}h2{font-size:25px;line-height:1.3;margin:0 0 16px}h3{font-size:18px;margin:18px 0 8px}p{margin:10px 0}a{color:var(--blue)}header a{color:#bad8ff}main{max-width:1168px;padding:24px 24px 64px;margin:auto}nav{display:flex;flex-wrap:wrap;gap:10px 20px;margin:0 0 24px}section{padding:28px;margin-bottom:20px;border:1px solid var(--line);border-radius:14px;background:var(--paper);scroll-margin-top:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:18px}.card{border:1px solid var(--line);padding:18px;border-radius:10px}.card h3{margin-top:0}.pill{display:inline-block;padding:5px 11px;background:#dfeafa;color:#164782;border-radius:30px;font-size:13px;font-weight:650}.meta{color:var(--muted);font-size:14px}.note{border-left:4px solid #bd852b;padding:12px 18px;background:#fff8e9;color:#493810}.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:18px;background:#edf3fb;border-radius:10px}.flow span{background:white;border:1px solid var(--line);padding:8px 12px;border-radius:7px}code{font:0.9em/1.6 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere;background:#edf2f8;padding:2px 4px;border-radius:4px}pre{padding:18px;border-radius:10px;background:#14283e;color:#e6f0ff;overflow:auto;font:13px/1.7 ui-monospace,monospace}li{margin:8px 0}dt{font-weight:700;margin-top:13px}dd{margin:3px 0 12px;color:var(--muted)}.checklist{list-style:none;padding-left:0}.checklist li{padding-left:25px;position:relative}.checklist li:before{content:'□';position:absolute;left:0;color:var(--blue)}footer{font-size:14px;color:var(--muted);padding:8px}.actions{display:flex;gap:14px;align-items:center;margin-top:20px}button{font:inherit;border:1px solid #dce4ee;border-radius:8px;padding:8px 14px;background:#fff;color:#17283e;cursor:pointer}@media(max-width:600px){section{padding:20px}main{padding:20px 14px}header{padding:34px 20px}.flow{display:block}.flow span{display:block;margin:6px 0}.flow b{display:block;text-align:center}}@media print{body{background:white}header{background:white;color:#17283e;padding:0 0 20px}header p{color:#53647a}main{padding:0;max-width:none}nav,.actions{display:none}section{break-inside:auto;border-radius:0;padding:16px 0;border:0;border-top:1px solid #ccc}.card{break-inside:avoid}a{color:inherit}}
+</style>
+</head>
+<body>
+<header>
+<span class="pill">NEXT ISSUE · F02 · PLAN ONLY</span>
+<h1>Reliable invitation and<br>password recovery delivery</h1>
+<p>Make existing identity actions deliverable through a durable queue, then expose their browser routes through the common gateway. Keep auth ownership in <strong>tenant-user-service</strong>.</p>
+<p>Prepared 5 December 2026 · Parent: <a href="https://github.com/nishantgautamIT/school-os-docs/issues/2">F02 / issue #2</a> · Preceding verification: <a href="https://github.com/nishantgautamIT/school-os-docs/issues/43">issue #43</a></p>
+<div class="actions"><button type="button" onclick="window.print()">Print / save PDF</button><span>Proposed issue; no new GitHub issue created.</span></div>
+</header>
+<main>
+<nav aria-label="Plan sections"><a href="#issue">Issue brief</a><a href="#baseline">Existing code</a><a href="#design">Design</a><a href="#database">Database</a><a href="#api">API contracts</a><a href="#prs">PR sequence</a><a href="#acceptance">Acceptance</a><a href="#rollout">Rollout</a></nav>
+
+<section id="issue">
+<h2>1. Proposed issue</h2>
+<p><strong>Title:</strong> [F02] Deliver invitation and recovery actions through a durable identity outbox</p>
+<p><strong>Outcome:</strong> An eligible user can request password recovery and receive a short-lived action token through their verified owner email. An operator can queue an invitation for an existing invited membership. Both actions can be accepted through the gateway using the existing identity rules.</p>
+<div class="grid">
+<article class="card"><h3>Ownership</h3><p><code>tenant-user-service</code>: action lifecycle, owner contact, outbox, encryption, delivery adapter and worker.</p><p><code>campus-api-gateway</code>: public routes, common traffic limits, origin checks and bounded forwarding.</p><p><code>school-os-docs</code>: OpenAPI, Swagger and this HTML plan.</p></article>
+<article class="card"><h3>Scope limits</h3><p>One PostgreSQL outbox table, one worker entrypoint in the identity repo and one email provider adapter.</p><p>Staff invitation creation UI/API, role administration, WhatsApp campaigns and a general messaging service remain separate issues. Core business services require no changes.</p></article>
+<article class="card"><h3>Dependencies</h3><p>The preceding browser login routes are merged. Issue #43 remains open for its paired runtime check.</p><p>Implementation can start now. Before release, run that check and the new delivery integration tests in an environment with database/socket access.</p></article>
+</div>
+</section>
+
+<section id="baseline">
+<h2>2. What already exists</h2>
+<ul>
+<li><code>src/auth/service.ts</code> already accepts invitations, issues recovery tokens, resets passwords and revokes sessions. Recovery uses a verified owner contact; tokens are single-use.</li>
+<li><code>iam.action_tokens</code> already stores token hashes and expiry. Recovery tokens are global to the user; invitation tokens bind a school membership. Preserve that distinction.</li>
+<li><code>src/auth/delivery.ts</code> provides <code>TokenDelivery</code>, an unavailable adapter and a development-only file outbox. There is no real delivery provider.</li>
+<li><code>requestRecovery()</code> currently issues the token, sends inline and cancels it on a delivery exception. The new path must commit token issuance and queue insertion atomically.</li>
+<li><code>scripts/invite-admin.mjs</code> is explicitly a development bootstrap using migration credentials. It writes the local outbox inside a transaction. Do not turn that privileged bootstrap into a public production API.</li>
+<li>The identity HTTP controller already defines invitation acceptance and recovery request/acceptance. The private browser-auth listener and gateway currently expose only login, session, memberships, switch-school and logout.</li>
+</ul>
+<p class="meta">Baseline inspected from local source on 5 December 2026. Existing identity migrations run through 0015; choose the next migration number from the current branch when implementing.</p>
+</section>
+
+<section id="design">
+<h2>3. Delivery flow and decisions</h2>
+<div class="flow" aria-label="Recovery delivery flow"><span>Browser</span><b>→</b><span>Gateway</span><b>→</b><span>Identity: token + outbox transaction</span><b>→</b><span>202 response</span></div>
+<div class="flow" style="margin-top:12px" aria-label="Background delivery flow"><span>Identity worker</span><b>→</b><span>Claim and revalidate job</span><b>→</b><span>Email provider</span><b>→</b><span>Record outcome</span></div>
+<dl>
+<dt>Asynchronous request path</dt><dd>Recovery lookup, old-token invalidation, token issuance and encrypted job insertion use one database transaction. No email network call occurs inside it. A global delivery configuration failure returns 503 before account lookup. Otherwise syntactically valid eligible, unknown and ineligible requests share a generic 202 response; never return an email address, token or per-account delivery status.</dd>
+<dt>Email follows the current identity model</dt><dd>Recovery sends only to the currently verified owner contact selected by identity. A new-user invitation goes to its pending contact and verifies ownership when accepted. Existing-user invitations retain the verified-owner and existing-session/password checks. Changing owner contacts and issuing new memberships remain separate workflows.</dd>
+<dt>One deployment, two processes</dt><dd>Keep the HTTP API and delivery worker as separate entrypoints in the same repository and release. Use PostgreSQL job claims; no additional service or message broker is needed for this issue. Gateway owns general HTTP limits. Identity keeps account abuse limits, password-work bounds and delivery budgets.</dd>
+<dt>Retry semantics</dt><dd>Claim small batches with <code>FOR UPDATE SKIP LOCKED</code>, a lease and a fencing value. Send outside the transaction; accept an outcome update only for the current lease. Retry transient failures with capped backoff and jitter, at most five attempts, always before the token expires. Provider timeouts are ambiguous: reuse the same job key and token, use provider idempotency when supported, and document that email delivery is not exactly-once.</dd>
+<dt>Cancellation and expiry</dt><dd>Recheck token validity, security version, contact and membership before each send. A new recovery request supersedes older pending jobs; successful reset consumes outstanding action tokens and cancels their jobs. Stale or terminal jobs erase their encrypted payload. A message already accepted by the provider cannot be recalled; its token must still fail after revocation.</dd>
+<dt>Provider choice is a bounded implementation decision</dt><dd>Use one provider behind an explicit adapter with timeout, error classification and idempotency support recorded in its contract. Select the provider from available deployment credentials before PR 2. If none is configured, implement and test the interface with a deterministic local receiver, keep live delivery disabled and leave provider verification incomplete.</dd>
+</dl>
+</section>
+
+<section id="database">
+<h2>4. Database and token handling</h2>
+<p>Add a forward-only migration for <code>iam.auth_delivery_jobs</code>. Keep <code>iam.action_tokens</code> as the authority for validity. Avoid copying credentials into domain databases.</p>
+<pre>id uuid PRIMARY KEY                 action_token_id uuid UNIQUE REFERENCES iam.action_tokens
+state text                          attempt_count integer
+available_at timestamptz             lease_until timestamptz NULL
+lease_version bigint                expires_at timestamptz
+payload_ciphertext bytea NULL        payload_nonce bytea NULL
+payload_auth_tag bytea NULL          encryption_key_id text NULL
+provider_message_id text NULL        last_error_code text NULL
+created_at timestamptz               updated_at timestamptz
+accepted_at timestamptz NULL</pre>
+<p><strong>State machine:</strong> pending → leased → provider_accepted; transient failure → pending; permanent failure → failed; invalid/superseded token → cancelled; deadline → expired. Provider acceptance does not prove inbox delivery.</p>
+<ul>
+<li>Use unique <code>action_token_id</code> for enqueue idempotency. Reissuing an action creates a new token and explicitly cancels older jobs. Index eligible pending work and expired leases; constrain states, attempt bounds and expiry in SQL.</li>
+<li>Encrypt the recoverable raw token with authenticated encryption before persisting it. Store the key outside the database, use a fresh nonce and bind job ID, token ID and purpose as associated data. Continue storing only the token hash in <code>iam.action_tokens</code>.</li>
+<li>Resolve recipients through the action token's contact binding; callers cannot enqueue arbitrary addresses. A dedicated worker role may claim and complete jobs through narrow functions. The HTTP runtime must not gain broad global IAM reads; the worker must not gain password/session access.</li>
+<li>Define narrow enqueue, claim, complete, retry and cancel functions with pinned search paths and explicit grants. Preserve existing RLS and global-identity boundaries. Do not apply a school filter to global recovery tokens.</li>
+<li>Erase ciphertext on terminal state; retain only bounded operational metadata under a configurable retention policy, initially seven days. Keep previous encryption keys available until their queued jobs expire or drain.</li>
+<li>Add an operator enqueue command for <em>existing invited memberships</em>, with explicit school/membership selection, audit and a narrow database role. It must not create users, change contacts, assign roles or use migration credentials.</li>
+</ul>
+</section>
+
+<section id="api">
+<h2>5. Gateway API contracts</h2>
+<div class="grid">
+<article class="card"><h3>Request recovery</h3><p><code>POST /api/auth/recovery/request</code></p><p>Body: <code>schoolCode</code>, <code>username</code>. Exact Origin, JSON and request marker required. Generic 202; 503 for globally unavailable configuration/storage, 429 for a uniform limit rejection. Account eligibility is never exposed.</p></article>
+<article class="card"><h3>Accept recovery</h3><p><code>POST /api/auth/recovery/accept</code></p><p>Body: <code>token</code>, <code>newPassword</code>. Exact Origin and marker; no signed-in session required. Success 204, clear the gateway session cookie and require fresh login. Expired, invalid and reused tokens share a generic 400.</p></article>
+<article class="card"><h3>Accept invitation</h3><p><code>POST /api/auth/invitations/accept</code></p><p>New user: <code>token</code> + <code>newPassword</code>. Existing user: <code>token</code> + <code>currentPassword</code>, their session cookie and CSRF token. Reject mixed or extra fields. Success 204; preserve the current rule that an existing user's global password cannot be replaced.</p></article>
+</div>
+<p>Extend the gateway-only mTLS browser-auth contract with explicit actions and schemas. Common and endpoint-specific gateway budgets run before identity calls. Apply request/response bounds and an absolute deadline; never automatically retry browser mutations. Do not add anonymous invitation issuance, delivery-status lookup or generic proxy routes.</p>
+<p>Use a fixed configured HTTPS action origin for emails. Prefer the token in the link fragment for the eventual browser screen; that screen must remove it before other navigation and submit it in a POST body. Keep passwords and tokens out of logs, telemetry, URLs sent to servers and Swagger examples. Frontend screens are a separate dependency for a complete user-facing rollout.</p>
+</section>
+
+<section id="prs">
+<h2>6. Implementation sequence</h2>
+<ol>
+<li><strong>PR 1 — Identity outbox and atomic issuance.</strong> Add the table, narrow functions/roles, encrypted payload codec, transactional recovery enqueue, cancellation and operator enqueue for existing invitations. Keep unavailable and local-development adapters explicit. Test migrations, grants and rollback before merging.</li>
+<li><strong>PR 2 — Identity delivery worker and provider adapter.</strong> Add the worker entrypoint, lease fencing, bounded retries, provider timeout/error handling, expiry, cleanup and sanitized operational counters. Test with a deterministic receiver. Record the selected provider's actual acceptance/idempotency behavior before enabling it.</li>
+<li><strong>PR 3 — Private identity actions and gateway routes.</strong> Extend the private mTLS protocol and the three public routes. Reuse existing invitation/recovery acceptance logic, enforce closed schemas and preserve global session revocation. Test real gateway → identity → database → test receiver behavior.</li>
+<li><strong>Documentation alongside each PR.</strong> Update service OpenAPI/source coverage as each route changes. Publish the synchronized Swagger catalogue in <code>school-os-docs</code>. Keep operator setup, key rotation, retry semantics and test results in HTML documentation.</li>
+</ol>
+<p><strong>Likely files:</strong> <code>src/auth/service.ts</code>, <code>src/auth/delivery.ts</code>, <code>src/app.ts</code>, <code>src/internal/browser-auth.ts</code>, new identity worker/queue modules and SQL migrations; gateway <code>src/auth/protocol.ts</code>, <code>src/auth/client.ts</code>, <code>src/gateway.ts</code>, <code>src/limiter.ts</code>; service and shared API documents.</p>
+<p class="meta">Implementation handoff: assign one bounded PR at a time to the requested lower-cost implementation model. Keep final review of token lifecycle, SQL grants, tenant boundaries and error behavior with the reviewing agent. Do not split dependent schema and protocol changes across simultaneous writers.</p>
+</section>
+
+<section id="acceptance">
+<h2>7. Acceptance and verification</h2>
+<ul class="checklist">
+<li>Token and job either both commit or neither does. Rollback never leaves a deliverable orphan token; retries of enqueue cannot duplicate a job.</li>
+<li>Recovery selects only the verified owner contact. Unknown/ineligible users receive the same public response shape. Configured-disabled delivery returns uniform 503 before lookup; provider latency is absent from the request path.</li>
+<li>Invitations preserve membership binding, existing-user session/password proof and single-use acceptance. The operator command cannot alter roles, owner contacts or another school's membership through mismatched IDs.</li>
+<li>Two workers cannot finalize the same lease. Crash-after-claim, crash-after-provider-acceptance, lease expiry, timeout, throttling and permanent rejection have deterministic tested outcomes.</li>
+<li>Expired, consumed, superseded and revoked action tokens are rejected even if their emails arrive late. A successful recovery revokes all existing user sessions across schools.</li>
+<li>Database and log inspection finds no plaintext raw token/password. Worker permissions exclude credentials and sessions; runtime privileges remain narrow. Tampered ciphertext or missing keys produce no send.</li>
+<li>Gateway tests cover Origin/CSRF rules, unknown fields, wrong methods, ambiguous cookies, forged forwarding headers, response validation and limits before upstream work. Wrong service certificates cannot reach private auth actions.</li>
+<li>Run fresh-database migrations, migration reruns, identity regression tests, gateway tests and both paired integration harnesses. Record the exact commits and CI evidence.</li>
+<li>All implemented routes appear in service OpenAPI and shared Swagger; source-coverage checks pass.</li>
+</ul>
+<p class="note"><strong>Current verification constraint:</strong> The existing paired login harness was added and merged, but the last run in this workspace failed at local PostgreSQL access with EPERM. Do not mark issue #43 or the new paired-delivery criterion complete until a real run succeeds in an environment that permits those connections.</p>
+</section>
+
+<section id="rollout">
+<h2>8. Release gates and completion</h2>
+<ol>
+<li><strong>Before implementation:</strong> refresh repository main branches, confirm the next migration number and finalize the provider adapter contract. Preserve the existing development bootstrap behavior.</li>
+<li><strong>Before a controlled delivery test:</strong> configure the provider credential, approved sender, action origin and encryption key through deployment secrets. Use an explicitly approved test inbox; no real messages are sent by this planning task.</li>
+<li><strong>Before enabling browser recovery:</strong> run both paired tests, verify private identity ingress, deploy the worker and monitor queue age, retries and expiry without logging recipient details or tokens.</li>
+<li><strong>Before claiming complete user-facing delivery:</strong> verify provider acceptance and receipt in the controlled inbox, and verify the action screen can consume the link. A passing fake-provider test or a 202 API response alone is insufficient.</li>
+</ol>
+<p><strong>Rollback:</strong> disable new enqueue requests globally, stop worker claims and revoke queued action tokens before resuming an older release. Keep additive migrations in place. Already accepted emails may arrive, but their revoked tokens must fail. Do not delete encryption keys while live queued jobs depend on them.</p>
+<p><strong>Done means:</strong> implementation, migrations, gateway contracts and Swagger are merged with passing checks; the paired runtime evidence and controlled provider result are recorded. If provider credentials, a test inbox or action screens are absent, label those rollout gates pending rather than marking F02 complete.</p>
+</section>
+<footer>Plan file: school-auth-delivery-plan.html · Planning deliverable only · Implementation has not started for this proposed issue.</footer>
+</main>
+</body>
+</html>

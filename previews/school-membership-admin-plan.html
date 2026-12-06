@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F02 · School membership administration — implementation plan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#17283e;font:16px/1.65 system-ui,-apple-system,sans-serif}header{padding:48px max(24px,calc((100vw - 1120px)/2));background:#14283e;color:#fff}header p{max-width:850px;color:#d9e5f3}h1{font-size:clamp(30px,4vw,46px);line-height:1.15;margin:18px 0}h2{font-size:25px;line-height:1.3;margin:0 0 16px}h3{font-size:18px;margin:0 0 10px}a{color:#245bb1}header a{color:#bad8ff}main{max-width:1168px;padding:24px 24px 64px;margin:auto}nav{display:flex;flex-wrap:wrap;gap:10px 20px;margin-bottom:24px}section{padding:28px;margin-bottom:20px;border:1px solid #dce4ee;border-radius:14px;background:white;scroll-margin-top:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}.card{border:1px solid #dce4ee;padding:18px;border-radius:10px}.pill{display:inline-block;padding:5px 12px;background:#dfeafa;color:#164782;border-radius:30px;font-size:13px;font-weight:650}.meta{color:#53647a;font-size:14px}.note{border-left:4px solid #bd852b;padding:12px 18px;background:#fff8e9;color:#493810}.flow{padding:16px 20px;background:#edf3fb;border-radius:10px;font-weight:650}code{font:0.9em/1.6 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere;background:#edf2f8;padding:2px 4px;border-radius:4px}pre{background:#14283e;color:#e6f0ff;padding:18px;border-radius:10px;overflow:auto;font:13px/1.7 ui-monospace,monospace}li{margin:8px 0}dt{font-weight:700;margin-top:15px}dd{margin:4px 0 14px}.checklist{list-style:none;padding-left:0}.checklist li{padding-left:25px;position:relative}.checklist li:before{content:'□';position:absolute;left:0;color:#245bb1}button{font:inherit;background:white;color:#17283e;border:1px solid #dce4ee;border-radius:8px;padding:8px 14px;cursor:pointer}footer{font-size:14px;color:#53647a;padding:8px}@media(max-width:600px){section{padding:20px}main{padding:20px 14px}header{padding:34px 20px}}@media print{body{background:white}header{background:white;color:#17283e;padding:0 0 20px}header p{color:#53647a}nav,button{display:none}main{max-width:none;padding:0}section{border:0;border-top:1px solid #ccc;border-radius:0;padding:16px 0}.card{break-inside:avoid}a{color:inherit}}
+</style>
+</head>
+<body>
+<header>
+<span class="pill">ISSUE #45 · F02 · IMPLEMENTATION IN PROGRESS</span>
+<h1>School-admin membership<br>and access management</h1>
+<p>Give a school administrator authenticated APIs to manage existing members' school access, with tenant isolation, controlled role assignment and auditable changes.</p>
+<p>Prepared 5 December 2026 · Follows the <a href="school-auth-delivery-plan.html">invitation and recovery delivery plan</a> · Tracking: <a href="https://github.com/nishantgautamIT/school-os-docs/issues/45">issue #45</a> · <a href="https://github.com/nishantgautamIT/tenant-user-service/pull/12">identity PR #12</a> · <a href="https://github.com/nishantgautamIT/campus-api-gateway/pull/11">gateway PR #11</a></p>
+<button type="button" onclick="window.print()">Print / save PDF</button>
+</header>
+<main>
+<nav aria-label="Plan sections"><a href="#brief">Issue brief</a><a href="#baseline">Baseline</a><a href="#rules">Access rules</a><a href="#api">APIs</a><a href="#data">Database</a><a href="#transactions">Transactions</a><a href="#prs">PR sequence</a><a href="#acceptance">Acceptance</a><a href="#release">Release</a></nav>
+
+<section id="brief">
+<h2>1. Proposed issue</h2>
+<p><strong>Title:</strong> [F02] Manage school membership access through authenticated admin APIs</p>
+<p><strong>Outcome:</strong> A signed-in administrator can list members of the selected school, inspect one member's access, assign approved school roles, suspend/reactivate/remove access, while invitation resend stays disabled until durable owner delivery is ready.</p>
+<div class="grid">
+<article class="card"><h3>Primary owner</h3><p><code>tenant-user-service</code> owns users, memberships, school login names, roles, sessions and permission checks. Commands and their audits commit in its database.</p><p><code>campus-api-gateway</code> owns fixed public routes, common limits and browser request validation.</p></article>
+<article class="card"><h3>Dependencies</h3><p>Use the merged gateway session routes. Invitation resend depends on the preceding durable identity outbox issue.</p><p>The read and access-change PRs can proceed before delivery is enabled. Resend remains unavailable until the outbox path is ready.</p></article>
+<article class="card"><h3>Scope boundary</h3><p>Manage existing school memberships. New-user onboarding, linking an existing global account, custom role design and school-owner transfer are separate issues.</p><p>Employment records, staff profiles and teaching assignments stay in <code>campus-core-api</code>. This issue does not create those records.</p></article>
+</div>
+<p class="meta">Issue #45 tracks this work. Implementation is in PRs #12 and #11; CI and merge status should be checked on GitHub. Invitation resend remains unavailable with 503 delivery_unavailable until the durable delivery dependency is implemented.</p>
+</section>
+
+<section id="baseline">
+<h2>2. Reuse the existing foundation</h2>
+<ul>
+<li><code>iam.memberships</code> already supports <code>invited</code>, <code>active</code>, <code>suspended</code> and <code>removed</code>, with a per-membership <code>permission_version</code>.</li>
+<li><code>iam.roles</code>, <code>iam.role_permissions</code> and <code>iam.membership_role_assignments</code> already use school-scoped keys. Status and grant changes already bump permission versions through triggers.</li>
+<li>Session authorization checks current user/school/membership state and version. Reuse these checks and prove that access changes invalidate affected school sessions.</li>
+<li><code>AuthService.member()</code> currently exposes only a member's ID, status and permission version behind <code>memberships.manage</code>. There is no complete school-admin list or command API.</li>
+<li>The existing operator invitation script can create users and grant admin roles with migration credentials. It is development tooling, not the permission model for these APIs.</li>
+<li><code>ops.security_events</code> exists, but its present columns cannot express the target member and before/after access changes. Extend it deliberately.</li>
+</ul>
+<p class="meta">Source inspected on 5 December 2026: identity foundation/auth migrations, AuthService and core membership-attestation code. Recheck the current main branch and applied grants before implementation.</p>
+</section>
+
+<section id="rules">
+<h2>3. Authorization and lifecycle rules</h2>
+<dl>
+<dt>The selected school is authoritative</dt><dd>The route's school ID must equal the session's active school. Read the actor and permissions from identity; never accept caller-supplied user IDs, permission arrays or tenant headers. Target memberships and role IDs must belong to that school. Foreign and missing targets return the same 404 after actor authorization.</dd>
+<dt>Permissions are checked per command</dt><dd>Listing/detail and lifecycle commands require <code>memberships.manage</code>. Role assignment requires both <code>memberships.manage</code> and <code>roles.manage</code>. Every mutation requires the session cookie, matching Origin, request marker and CSRF token. A removed, suspended or otherwise revoked actor cannot replay a previously successful command.</dd>
+<dt>Role assignment cannot elevate the administrator</dt><dd>Expose only explicitly approved, delegable staff roles. Each role's current permissions must remain within both the reviewed delegation allowlist and the actor's current permissions. Roles containing membership/role administration permissions are protected in this slice. Do not infer trust from a role's name. Custom role CRUD and admin promotion remain outside this issue.</dd>
+<dt>Preserve protected assignments</dt><dd>The role-replacement command replaces only delegable assignments and leaves protected assignments untouched. Reject attempts to submit protected role IDs, cross-school roles or duplicate IDs. Use a reviewed per-role delegation policy with a default of protected; approve exact permission sets, and fail closed if a role's permissions drift.</dd>
+<dt>Never remove the last eligible administrator</dt><dd>Before suspension/removal, compute the remaining active users with active school memberships and both management permissions. Serialize access-management commands for that school, then reauthorize and recheck the invariant in the same transaction. Counting a role named “admin” is insufficient. Prevent self-suspension, self-removal and self-role edits in this slice.</dd>
+<dt>School access and global identity are separate</dt><dd>Suspending a member affects that school membership and its sessions. It cannot disable the global user, reset a password, change the owner email or affect sessions selected into other schools. Reactivation must not revive old sessions and must reject a globally disabled user or inactive school.</dd>
+<dt>Explicit transitions</dt><dd><code>active → suspended</code>, <code>suspended → active</code> and <code>invited/active/suspended → removed</code> are supported. Only invitation acceptance changes <code>invited → active</code>. Removed memberships are terminal for these APIs; reinstatement requires a later reviewed onboarding flow. Resend is allowed only while invited and does not activate the membership.</dd>
+<dt>Domain relationships stay owned by core</dt><dd>Granting an identity role alone does not create a teacher binding or authorize access to a class. Existing core permission/resource checks remain authoritative. Removing school access does not delete historical staff, teaching or attendance records.</dd>
+</dl>
+</section>
+
+<section id="api">
+<h2>4. Proposed gateway contracts</h2>
+<p>All paths use <code>/api/schools/{tenantId}/iam</code>. The gateway forwards only an explicit operation to a gateway-only mTLS identity administration contract. Do not route these commands through core or expose a generic IAM proxy.</p>
+<div class="grid">
+<article class="card"><h3>List memberships</h3><p><code>GET /memberships</code></p><p>Optional status and username-prefix filters; default page size 25, maximum 100, maximum prefix length 64. Stable keyset cursor bound to the school and filters. Return ID, display name, school username, status, role summaries and permission version. No global account discovery, email addresses or other-school memberships.</p></article>
+<article class="card"><h3>Read membership</h3><p><code>GET /memberships/{membershipId}</code></p><p>Return the same bounded access projection and permitted actions. Read display names through a narrow identity projection rather than granting unrestricted access to global user tables.</p></article>
+<article class="card"><h3>List assignable roles</h3><p><code>GET /roles/assignable</code></p><p>Require both management permissions. Return only school roles currently delegable by this actor, with IDs, labels and permission summaries. A mutation revalidates them; this response is not an authorization grant.</p></article>
+<article class="card"><h3>Replace staff-role assignments</h3><p><code>PUT /memberships/{membershipId}/roles</code></p><p>Body: <code>roleIds</code>, <code>expectedPermissionVersion</code>, <code>reason</code>. At most 20 unique IDs; reason 1–300 characters. Replace only the delegable subset. Return 200 with the resulting bounded snapshot and actual permission version.</p></article>
+<article class="card"><h3>Change access status</h3><p><code>POST /memberships/{membershipId}/status</code></p><p>Body: <code>action</code> = suspend/resume/remove, <code>expectedPermissionVersion</code>, <code>reason</code>. Return 200 after atomic validation, change, audit and receipt. Reject unsupported transitions or last-admin removal with a stable 409 code.</p></article>
+<article class="card"><h3>Resend pending invitation</h3><p><code>POST /memberships/{membershipId}/invitation/resend</code></p><p>Body: <code>expectedPermissionVersion</code>, <code>reason</code>. Return 202 once a new action token and outbox job commit. Derive the recipient from the original identity contact binding. Supersede older tokens/jobs; enforce a per-target cooldown and bounded send budget.</p></article>
+</div>
+<p><strong>Shared write contract:</strong> require a UUID <code>Idempotency-Key</code>, exact JSON schemas, maximum 8 KiB request bodies and the browser protections above. Bound list responses to 100 members/256 KiB and command replies to 16 KiB; define truncation/pagination instead of arbitrary nested role data. Gateway never automatically retries mutations.</p>
+<p><strong>Errors:</strong> 400 invalid request; 401 invalid session; 403 insufficient permission or request proof; 404 absent/foreign target; 409 stale version, invalid transition, protected-role or last-admin conflict; 429 limits; sanitized 503 identity/delivery unavailability. Return no SQL or provider details.</p>
+</section>
+
+<section id="data">
+<h2>5. Additive database changes</h2>
+<p>Reuse membership, role and assignment tables. Add forward-only migrations after the delivery issue; never rewrite applied migrations or seed new permissions into existing roles automatically.</p>
+<div class="grid">
+<article class="card"><h3>Delegation policy</h3><p>Add a school-scoped <code>iam.role_delegation_policies</code> table keyed by <code>(tenant_id, role_id)</code>, storing a reviewed permission-set fingerprint and approval version. No row means protected. Only trusted provisioning can approve these rows; admin HTTP callers cannot approve their own roles.</p><p>Check the current exact permission set against the policy on every assignment. Changing an approved role invalidates its delegation approval until reviewed.</p></article>
+<article class="card"><h3>Command receipts</h3><p>Add <code>iam.membership_command_receipts</code>: tenant, actor membership, request UUID, operation, target membership, canonical payload hash, bounded result snapshot/status and creation time.</p><p>Unique <code>(tenant_id, actor_membership_id, request_id)</code>. Same key and payload returns the original snapshot after current authorization; changed operation/target/payload returns 409. Retain receipts for a documented seven-day retry window.</p></article>
+<article class="card"><h3>Audit details</h3><p>Extend <code>ops.security_events</code> with target membership, before/after status and permission version, bounded role-change details and reason, with school-scoped referential checks.</p><p>Successful mutation and audit commit together. Keep token, password, owner email, request-body and provider-payload data out of audit records. Existing events must remain valid after migration.</p></article>
+</div>
+<p>Apply tenant RLS to new school-owned tables, narrow grants and pinned security-function search paths. Audit current runtime grants rather than assuming new endpoints are safe because a role is named “runtime.” Remove or constrain write paths that could bypass the last-admin or delegation checks while preserving the existing tests and auth functions.</p>
+<p><strong>Versions:</strong> retain existing trigger-managed <code>permission_version</code>. Compare the supplied expected version under lock; return the final stored version because several grant changes can bump it more than once. A true no-op must not revoke sessions unnecessarily. An invitation resend changes token/job state, not permission grants.</p>
+</section>
+
+<section id="transactions">
+<h2>6. Command transaction and concurrency</h2>
+<div class="flow">Gateway checks → identity transaction → school command lock → current actor authorization → receipt lookup → target checks → mutation + audit + receipt → commit</div>
+<ol>
+<li>Acquire a bounded per-school transaction lock for access-management mutations before the actor/target row locks. Reauthorize inside that boundary. Follow a consistent user → membership → session lock order and stable UUID order for multiple subjects; do not wrap the existing shared-lock helper blindly.</li>
+<li>Check the current actor, selected school and required permissions. Validate the receipt key and canonical payload. A legitimate replay returns the recorded result before testing the target's now-changed expected version.</li>
+<li>Lock target records and verify the expected version, allowed transition and current role delegation policy. Check the remaining-admin invariant under the same serialization boundary.</li>
+<li>Apply the mutation, invalidate affected school sessions through the existing version mechanism and revoke explicitly where needed. Removal cancels outstanding invitation actions and delivery jobs for that membership. An in-flight email may still arrive, but its token must fail.</li>
+<li>Insert one successful audit and one receipt atomically. For resend, also commit the fresh token/outbox row in that transaction. No provider calls happen while SQL locks are held.</li>
+</ol>
+<p>Test simultaneous admins modifying one another, last-admin races, repeated request IDs and resend/accept/remove races. Privileged operator tools that modify access must use compatible locking and invariant checks. Already admitted domain requests may finish under the existing short-lived authorization contract; do not claim instantaneous cancellation of work already in progress.</p>
+</section>
+
+<section id="prs">
+<h2>7. Three implementation PRs</h2>
+<ol>
+<li><strong>Identity administration layer.</strong> Add narrow list/detail queries, delegation policies, command receipts, audit fields, transactional status/role commands and invariant tests. Keep invitation resend disabled until the delivery issue is merged. Document the private contract and migration prerequisites.</li>
+<li><strong>Gateway admin routes.</strong> Add the fixed routes and mTLS identity administration actions. Reuse session transport, require browser proof and idempotency on writes, add shared limits and strict bounded schemas. Add real gateway → identity → database tests for list, role change, suspension and stale-session rejection.</li>
+<li><strong>Invitation resend integration and completion.</strong> Connect the existing invited membership to the durable identity outbox with cooldown, supersession, atomic receipt/audit and cancellation races. Run full/fresh tests and the paired flow. Update service contracts and publish synchronized Swagger/HTML documentation alongside each API change.</li>
+</ol>
+<p><strong>Implementation order:</strong> reads and transaction invariants first, role/status writes second, delivery integration last. Use the requested lower-cost implementation model for one bounded PR at a time; retain reviewer attention on grants, lock order, cross-school isolation and privilege escalation.</p>
+<p class="meta">Primary files: identity auth service plus new administration modules, SQL migrations, private listener contracts and tests; gateway administration protocol/client/routing; service OpenAPI/source manifests and school-os-docs API catalogue. No new application service is required.</p>
+</section>
+
+<section id="acceptance">
+<h2>8. Acceptance checklist</h2>
+<ul class="checklist">
+<li>A school administrator can read only members and approved role information for the active school. Foreign IDs, cursor/filter tampering and oversized results are handled predictably.</li>
+<li>Missing permissions, wrong Origin/CSRF, forged identity headers, wrong service certificates and unsupported routes cannot execute a command.</li>
+<li>No administrator can assign a role outside their current permissions, approve an unreviewed role, modify protected assignments or change their own access.</li>
+<li>Concurrent suspension/removal cannot leave an active school without an eligible administrator. Operator and HTTP mutation paths obey compatible invariants.</li>
+<li>School A suspension invalidates school A access, preserves school B membership/session behavior, and reactivation never revives stale sessions.</li>
+<li>Stale expected versions return 409 without a partial change. Same-key retries produce one mutation, one success audit and one receipt; changed payloads conflict.</li>
+<li>Role/status mutations do not modify passwords, global user status, verified owner contacts, employment records or class assignments.</li>
+<li>Resend queues once per request key, enforces cooldown, supersedes prior invitations and cannot activate a member. Removal/acceptance makes old links unusable.</li>
+<li>Fresh migrations, migration reruns, SQL privilege tests, identity/gateway regressions, race tests, paired runtime tests and OpenAPI coverage pass before completion.</li>
+</ul>
+</section>
+
+<section id="release">
+<h2>9. Rollout and follow-on work</h2>
+<p><strong>Enablement:</strong> deploy additive identity migrations first, then the private contract, then gateway routes. Explicitly review delegation policies for a synthetic school before enabling real admin writes. Do not automatically convert existing custom roles into delegable roles.</p>
+<p><strong>Rollback:</strong> disable admin mutation routes while retaining the existing login and domain APIs. Preserve migrations, audit records and receipts. Do not silently restore removed permissions or reactivate memberships when rolling back application code.</p>
+<p class="note"><strong>Verification dependency:</strong> Issue #43's paired login test still requires a successful run with local database access. The preceding delivery plan is also unimplemented. These are explicit dependencies, not completed foundations for this issue.</p>
+<p><strong>Next after this issue:</strong> authenticated creation of new staff invitations and linking already-existing global identities, with a reviewed ownership-proof flow. Staff employment/profile and teaching-assignment management remains a core-service issue. Do not silently merge global accounts using an email match.</p>
+<p><strong>Done:</strong> merged APIs and migrations, passing runtime/CI evidence, immutable success audits, verified tenant/session behavior, and synchronized Swagger. Frontend admin screens can consume these APIs in a later UI issue.</p>
+</section>
+<footer>Plan only · school-membership-admin-plan.html · <a href="school-auth-delivery-plan.html">Previous issue: invitation and recovery delivery</a></footer>
+</main>
+</body>
+</html>
