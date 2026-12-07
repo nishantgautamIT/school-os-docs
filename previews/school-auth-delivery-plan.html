@@ -11,11 +11,11 @@
 </head>
 <body>
 <header>
-<span class="pill">NEXT ISSUE · F02 · PLAN ONLY</span>
+<span class="pill">F02 · BACKEND MERGED · ROLLOUT PENDING</span>
 <h1>Reliable invitation and<br>password recovery delivery</h1>
 <p>Make existing identity actions deliverable through a durable queue, then expose their browser routes through the common gateway. Keep auth ownership in <strong>tenant-user-service</strong>.</p>
-<p>Prepared 5 December 2026 · Parent: <a href="https://github.com/nishantgautamIT/school-os-docs/issues/2">F02 / issue #2</a> · Preceding verification: <a href="https://github.com/nishantgautamIT/school-os-docs/issues/43">issue #43</a></p>
-<div class="actions"><button type="button" onclick="window.print()">Print / save PDF</button><span>Proposed issue; no new GitHub issue created.</span></div>
+<p>Prepared 5 December 2026 · Updated 7 December 2026 · Parent: <a href="https://github.com/nishantgautamIT/school-os-docs/issues/2">F02 / issue #2</a> · Paired verification: <a href="https://github.com/nishantgautamIT/school-os-docs/issues/43">issue #43</a></p>
+<div class="actions"><button type="button" onclick="window.print()">Print / save PDF</button><span>Backend contracts merged; provider and action screens pending.</span></div>
 </header>
 <main>
 <nav aria-label="Plan sections"><a href="#issue">Issue brief</a><a href="#baseline">Existing code</a><a href="#design">Design</a><a href="#database">Database</a><a href="#api">API contracts</a><a href="#prs">PR sequence</a><a href="#acceptance">Acceptance</a><a href="#rollout">Rollout</a></nav>
@@ -27,7 +27,7 @@
 <div class="grid">
 <article class="card"><h3>Ownership</h3><p><code>tenant-user-service</code>: action lifecycle, owner contact, outbox, encryption, delivery adapter and worker.</p><p><code>campus-api-gateway</code>: public routes, common traffic limits, origin checks and bounded forwarding.</p><p><code>school-os-docs</code>: OpenAPI, Swagger and this HTML plan.</p></article>
 <article class="card"><h3>Scope limits</h3><p>One PostgreSQL outbox table, one worker entrypoint in the identity repo and one email provider adapter.</p><p>Staff invitation creation UI/API, role administration, WhatsApp campaigns and a general messaging service remain separate issues. Core business services require no changes.</p></article>
-<article class="card"><h3>Dependencies</h3><p>The preceding browser login routes are merged. Issue #43 remains open for its paired runtime check.</p><p>Implementation can start now. Before release, run that check and the new delivery integration tests in an environment with database/socket access.</p></article>
+<article class="card"><h3>Dependencies</h3><p>The browser login routes, identity outbox, delivery worker, private browser actions and gateway routes are merged through <a href="https://github.com/nishantgautamIT/tenant-user-service/pull/14">identity PR #14</a> and <a href="https://github.com/nishantgautamIT/campus-api-gateway/pull/12">gateway PR #12</a>. Swagger is in <a href="https://github.com/nishantgautamIT/school-os-docs/pull/47">docs PR #47</a>.</p><p>A local paired runtime check and fresh-database suite passed with a synthetic receiver. Provider acceptance and user-facing action screens remain rollout gates.</p></article>
 </div>
 </section>
 
@@ -117,7 +117,7 @@ accepted_at timestamptz NULL</pre>
 <li>Run fresh-database migrations, migration reruns, identity regression tests, gateway tests and both paired integration harnesses. Record the exact commits and CI evidence.</li>
 <li>All implemented routes appear in service OpenAPI and shared Swagger; source-coverage checks pass.</li>
 </ul>
-<p class="note"><strong>Current verification constraint:</strong> The existing paired login harness was added and merged, but the last run in this workspace failed at local PostgreSQL access with EPERM. Do not mark issue #43 or the new paired-delivery criterion complete until a real run succeeds in an environment that permits those connections.</p>
+<p class="note"><strong>Verification recorded 7 December 2026:</strong> the local gateway → mTLS identity → PostgreSQL harness passed login, both invitation modes, uniform recovery 202, single-use acceptance and session revocation using a synthetic receiver. Identity passed 106 tests, its fresh-database migration/rollback suite passed, gateway passed 118 tests and source contracts matched across all five services. Provider acceptance, controlled inbox receipt and action-screen consumption have not been verified.</p>
 </section>
 
 <section id="rollout">
@@ -131,7 +131,7 @@ accepted_at timestamptz NULL</pre>
 <p><strong>Rollback:</strong> disable new enqueue requests globally, stop worker claims and revoke queued action tokens before resuming an older release. Keep additive migrations in place. Already accepted emails may arrive, but their revoked tokens must fail. Do not delete encryption keys while live queued jobs depend on them.</p>
 <p><strong>Done means:</strong> implementation, migrations, gateway contracts and Swagger are merged with passing checks; the paired runtime evidence and controlled provider result are recorded. If provider credentials, a test inbox or action screens are absent, label those rollout gates pending rather than marking F02 complete.</p>
 </section>
-<footer>Plan file: school-auth-delivery-plan.html · Planning deliverable only · Implementation has not started for this proposed issue.</footer>
+<footer>Plan file: school-auth-delivery-plan.html · Backend merged; production delivery gates remain pending.</footer>
 </main>
 </body>
 </html>

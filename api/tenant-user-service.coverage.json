@@ -37,7 +37,7 @@
     "db/migrations/0013_guardian_progress_introspection.sql": "e7bf493de56f9848afedb2541230dc94ea6bd12dc8408b5daa6025318197113c",
     "db/migrations/0014_teacher_review_write_introspection.sql": "1c7c70b325514f0117c1761fe4666c9b6d4980d1167ddf923a8542a7480ffd26",
     "db/migrations/0015_teacher_catchup_write_introspection.sql": "9c797e206de7e05cf10aa51766899e2892a91e7795ecbfa3e53c482649458dae",
-    "src/internal/browser-auth.ts": "e84af55a859830a4892583321ba96232d5219b1adc65d9b9740555f243c12497",
+    "src/internal/browser-auth.ts": "3f20fcfa938dfd1feacd9f8784d47e5bd305c92e5446dbcda1e900dec2f3f86c",
     "src/internal/browser-main.ts": "0e51c1972f81be7d25e47a038d7ca2bae747bfe61f967ca37583dd7cd6c5fdbd",
     "src/admin/protocol.ts": "17d26d05631416e8253f2f3dd1e0db301014329a07890eb522ccd3676b20c7ad",
     "src/admin/database.ts": "ad0ef03dcfdbde5895cf0b21648a4e784e43ac8e8e2072169f470a7b2851375e",
