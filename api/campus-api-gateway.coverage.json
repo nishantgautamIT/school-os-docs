@@ -28,10 +28,13 @@
     "GET /api/schools/{tenantId}/iam/roles/assignable",
     "PUT /api/schools/{tenantId}/iam/memberships/{membershipId}/roles",
     "POST /api/schools/{tenantId}/iam/memberships/{membershipId}/status",
-    "POST /api/schools/{tenantId}/iam/memberships/{membershipId}/invitation/resend"
+    "POST /api/schools/{tenantId}/iam/memberships/{membershipId}/invitation/resend",
+    "POST /api/auth/invitations/accept",
+    "POST /api/auth/recovery/request",
+    "POST /api/auth/recovery/accept"
   ],
   "sources": {
-    "src/gateway.ts": "0bafaba023b38347fc71dec2200960cf18b2d8eb242a13ee4765f3f11a471770",
+    "src/gateway.ts": "7fa67e19f2bed3938e80038045ad76d65679500e7fd81d79ca9aa6c4af18f1cd",
     "src/config.ts": "58a376429b1f63741faf3886317818dd66e4d5f716c25d5af206630b7cf33b09",
     "src/upstream.ts": "06f77285668b588aebc2138691fc9e4f64745815a5ebc8ec84ade94af9da0a40",
     "src/limiter.ts": "41f605f55a93109e70307ec9a54635bd91f77501054648a6442487fe81ebb483",
@@ -44,8 +47,8 @@
     "src/core/guardian-progress.ts": "ac8445aedf6cc911f93daa5469c36d88c50d1a893d222c74e37348be19f4fa7b",
     "src/core/teacher-review.ts": "d40480e258cf465009cb92cf3a1a345d05886cf9731d2685d2b2265ff5fd6658",
     "src/core/teacher-catchup-review.ts": "850aaebc452f5c97c13c35a041f3dda2212ae3d945bdd6a105bc67e8fe7fb081",
-    "src/auth/client.ts": "0e599f7754701d0596214be48c66a987c691b12387297719522ad03477d46f3e",
-    "src/auth/protocol.ts": "e59ce481188bc1179311a84f8b86cecf9c442de23264f321956c6b6bda40c4dd",
+    "src/auth/client.ts": "5d3a320a67d5ec8b4f70f07ecc47e7bfa32270ba0689d7697c76cd400fa3b96c",
+    "src/auth/protocol.ts": "b9ca20a63049b698eca00618b361713dd94f8dab2f3166f07c4059796f53d0df",
     "src/admin/client.ts": "7e3e9afd49ad537974020aa70c40684fb4eda808d81c0b2abbfd1c3f8681e994",
     "src/admin/protocol.ts": "72d65e1836780a933bfed5b424f17f91a3b50c546f298275aed94313dc793a07"
   }
