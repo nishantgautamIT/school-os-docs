@@ -3,7 +3,7 @@
   "info": {
     "title": "campus-core-api",
     "version": "0.1.0",
-    "description": "Implemented HTTP surface: health only. School provisioning, academic setup/lifecycle, students/imports, guardian/staff relationships, attendance and lessons/homework are restricted operator CLI workflows. Homework submission evidence, versioned teacher reviews and absence catch-up packs are also operator commands; they add no HTTP endpoints. Identity integration (F02) remains deferred. HEAD mirrors GET. Optional private mTLS listener exposes one identity-authorized school-profile read. The public listener still serves health only; domain operator commands are not HTTP routes."
+    "description": "Implemented HTTP surface: health only. School provisioning, academic setup/lifecycle, students/imports, guardian/staff relationships, attendance and lessons/homework are restricted operator CLI workflows. Homework submission evidence, versioned teacher reviews and absence catch-up packs are also operator commands; they add no HTTP endpoints. Identity integration (F02) remains deferred. HEAD mirrors GET. Optional private mTLS listener exposes one identity-authorized school-profile read. The public listener still serves health only; domain operator commands are not HTTP routes. F07 adds a separate private mTLS fee-reference read for Operations; it does not enable real assessments or payment collection."
   },
   "servers": [
     {
@@ -638,7 +638,7 @@
       "get": {
         "operationId": "getAuthenticatedGuardianProgress",
         "summary": "Read learning progress for a linked child",
-        "description": "Private TLS 1.3 listener with exact gateway URI SAN. Runtime can execute only a bounded SECURITY DEFINER metadata projection, under forced tenant RLS; no direct domain table grants. Shared pure calculations keep operator and authenticated reports consistent. GET only; no HEAD alias or body. Both dates are required; reject unknown, duplicate, empty or percent-encoded query values. Requires fresh core.guardian-progress.read.v1 / learning.guardian_progress_read authorization, matching both identity user and membership to an active guardian binding and an active guardian/student relationship. Teacher bindings, school.read and teacher review permissions do not grant this access. School must be active and linked; guardian active; student registered. Enrolment may be active, withdrawn or completed, and the original year active or closed. Draft years, planned/cancelled enrolments and inactive students are denied. History preserves original enrolment/year and recorded sections. A 1–31-day report is bounded to 200 homework records, 31 catch-up packs and 20 lesson/20 homework references per pack; exceeding a cap returns 422, never silent truncation. Response contains metadata, explicit unmarked attendance and current completion/revision status; no names, evidence, guidance or feedback. One REPEATABLE READ snapshot and atomic verified-user access audit; decision expiry checked after DB acquisition. An admitted read may finish after a concurrent revocation. No authorization cache, retry or mutation.",
+        "description": "Private TLS 1.3 listener with exact gateway URI SAN. Runtime can execute only a bounded SECURITY DEFINER metadata projection, under forced tenant RLS; no direct domain table grants. Shared pure calculations keep operator and authenticated reports consistent. GET only; no HEAD alias or body. Both dates are required; reject unknown, duplicate, empty or percent-encoded query values. Requires fresh core.guardian-progress.read.v1 / learning.guardian_progress_read authorization, matching both identity user and membership to an active guardian binding and an active guardian/student relationship. Teacher bindings, school.read and teacher review permissions do not grant this access. School must be active and linked; guardian active; student registered. Enrolment may be active, withdrawn or completed, and the original year active or closed. Draft years, planned/cancelled enrolments and inactive students are denied. History preserves original enrolment/year and recorded sections. A 1\u201331-day report is bounded to 200 homework records, 31 catch-up packs and 20 lesson/20 homework references per pack; exceeding a cap returns 422, never silent truncation. Response contains metadata, explicit unmarked attendance and current completion/revision status; no names, evidence, guidance or feedback. One REPEATABLE READ snapshot and atomic verified-user access audit; decision expiry checked after DB acquisition. An admitted read may finish after a concurrent revocation. No authorization cache, retry or mutation.",
         "tags": [
           "Guardian learning progress"
         ],
@@ -685,7 +685,7 @@
               "format": "date",
               "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
             },
-            "description": "Real calendar date. Inclusive range is 1–31 days, within the enrolment academic year; year 0000 is rejected."
+            "description": "Real calendar date. Inclusive range is 1\u201331 days, within the enrolment academic year; year 0000 is rejected."
           },
           {
             "name": "toDate",
@@ -696,7 +696,7 @@
               "format": "date",
               "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
             },
-            "description": "Real calendar date. Inclusive range is 1–31 days, within the enrolment academic year; year 0000 is rejected."
+            "description": "Real calendar date. Inclusive range is 1\u201331 days, within the enrolment academic year; year 0000 is rejected."
           }
         ],
         "responses": {
@@ -2216,6 +2216,188 @@
         },
         "x-mtls-required": true,
         "x-client-uri-san": "spiffe://campus/campus-api-gateway"
+      }
+    },
+    "/internal/v1/fees/references": {
+      "post": {
+        "operationId": "readFeeReferences",
+        "summary": "Read bounded current fee references",
+        "description": "Private Core-to-Operations TLS 1.3 endpoint. The Operations service certificate must contain the exact URI SAN spiffe://campus/campus-operations-api. Returns a point-in-time active roster for one active school, academic year and class. No names or contacts. This read is not operator authorization or permission to issue charges; Operations remains synthetic-only until it implements reference verification and freshness checks. No public gateway route.",
+        "tags": [
+          "Fees"
+        ],
+        "servers": [
+          {
+            "url": "https://127.0.0.1:3443",
+            "description": "Private mTLS Core listener; not publicly routed."
+          }
+        ],
+        "security": [],
+        "x-mtls-required": true,
+        "x-client-uri-san": "spiffe://campus/campus-operations-api",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "contractVersion",
+                  "requestId",
+                  "tenantId",
+                  "academicYearId",
+                  "classLevelId"
+                ],
+                "properties": {
+                  "contractVersion": {
+                    "type": "integer",
+                    "enum": [
+                      1
+                    ]
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "tenantId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "academicYearId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "classLevelId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Current bounded active enrolment metadata with atomic service audit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "contractVersion",
+                    "issuer",
+                    "audience",
+                    "purpose",
+                    "requestId",
+                    "tenantId",
+                    "academicYearId",
+                    "classLevelId",
+                    "asOf",
+                    "enrolments"
+                  ],
+                  "properties": {
+                    "contractVersion": {
+                      "type": "integer",
+                      "enum": [
+                        1
+                      ]
+                    },
+                    "issuer": {
+                      "type": "string",
+                      "enum": [
+                        "campus-core-api"
+                      ]
+                    },
+                    "audience": {
+                      "type": "string",
+                      "enum": [
+                        "campus-operations-api"
+                      ]
+                    },
+                    "purpose": {
+                      "type": "string",
+                      "enum": [
+                        "fees.active-enrolments.v1"
+                      ]
+                    },
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "tenantId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "academicYearId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "classLevelId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "asOf": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "enrolments": {
+                      "type": "array",
+                      "maxItems": 200,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "enrolmentId",
+                          "studentId",
+                          "enrolmentVersion",
+                          "studentVersion"
+                        ],
+                        "properties": {
+                          "enrolmentId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "studentId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "enrolmentVersion": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "studentVersion": {
+                            "type": "integer",
+                            "minimum": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed body or unsupported headers."
+          },
+          "403": {
+            "description": "Untrusted service certificate."
+          },
+          "404": {
+            "description": "School, active year or class scope unavailable."
+          },
+          "413": {
+            "description": "Request body exceeds 8 KiB."
+          },
+          "422": {
+            "description": "More than 200 active enrolments; no partial roster."
+          },
+          "503": {
+            "description": "Core/database/audit unavailable."
+          }
+        }
       }
     }
   },

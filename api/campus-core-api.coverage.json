@@ -7,15 +7,16 @@
     "GET /v1/schools/{tenantId}",
     "GET /v1/schools/{tenantId}/enrolments/{enrolmentId}/progress",
     "GET /v1/schools/{tenantId}/teaching-assignments/{assignmentId}/review-queue",
-    "POST /v1/schools/{tenantId}/teaching-assignments/{assignmentId}/submissions/{submissionId}/review",
-    "POST /v1/schools/{tenantId}/teaching-assignments/{assignmentId}/catchup-packs/{packId}/review"
+    "POST /internal/v1/fees/references",
+    "POST /v1/schools/{tenantId}/teaching-assignments/{assignmentId}/catchup-packs/{packId}/review",
+    "POST /v1/schools/{tenantId}/teaching-assignments/{assignmentId}/submissions/{submissionId}/review"
   ],
   "sources": {
     "src/app.ts": "4543c033a9bd61cad484a923868a0afbdbff6ccb54eac067278e4a349768d62b",
-    "src/identity/transport.ts": "5d62ac7595e5d506374fff132458f155965a902480e33341da2466d43cdba0d6",
+    "src/identity/transport.ts": "7285d69ba267b88e188b48f54ee6ad5a63dd81d726cf1472c12d32060995e60b",
     "src/identity/client.ts": "1b9f8f2421552a415ee7523e179d5e99e3f6f5749ff9dd560705ff31c271b2e2",
     "src/identity/school-api.ts": "0f7f3d606119c25089c099964dac177e9b0db33a7580555d3db651f305886757",
-    "src/identity/main.ts": "7ec1487c88a5bb850f2f2cafbd7c047f8d408ebb76438edc3348a7964eeb247e",
+    "src/identity/main.ts": "157f30a8cd39d4a75f6bac6b0ac01734a10f3143de4eb3b3368b910f2661af6e",
     "src/identity/membership-proof.ts": "67df23d495effcf7e6e1fd4477cab10edcdb65d67ae45f5d231f8b7a713fdfe9",
     "src/learning/teacher-api.ts": "d0c426ea43a083b40327b1e6f97749573041882fce7001b35bf5fccac371e5ef",
     "src/learning/teacher-route.ts": "f137a022805c0d152d3c227ec8bb2cc5d9c0843e27121e01862f2f91d7ba37b1",
@@ -32,6 +33,8 @@
     "src/learning/teacher-catchup-review-route.ts": "bfaa6bb5faeb7ad21b29a16a0c2fc216fa81d974e3916cf1354d6bfb2fec4584",
     "src/learning/teacher-catchup-review-api.ts": "ff004cea43d95ee6d182602d7ffadc4b79c20c043949bab250534ff341b91178",
     "db/migrations/0018_authenticated_teacher_catchup_review.sql": "9a7656dd2a846535b056c83c853b4473fbdb796530933cf7779ec24d10e88c28",
-    "db/migrations/0019_teacher_catchup_receipt_lookup.sql": "a51f926ee101e0be929e14ffa93fc618d8c49d1a95a0e4c3ba22a7ef3f9aa443"
+    "db/migrations/0019_teacher_catchup_receipt_lookup.sql": "a51f926ee101e0be929e14ffa93fc618d8c49d1a95a0e4c3ba22a7ef3f9aa443",
+    "src/fees/reference-api.ts": "4c3dcfb3aa136f29d1d33b7b35e51bd159e31672ef2622c90636826ed1e0cfbd",
+    "db/migrations/0020_fee_reference_read.sql": "ae74de1e882afb3d73f8a43212fd9a9a4cb186daa619c4c692bd295aed032088"
   }
 }
