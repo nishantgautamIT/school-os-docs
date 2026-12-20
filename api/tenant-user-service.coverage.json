@@ -29,7 +29,7 @@
     "db/migrations/0008_auth_entrypoint_grants.sql": "a1cb9071f5efcfa3d79dce79e0d1bb74efc546aa3f31b8130757286d52c60bd9",
     "db/migrations/0009_identity_directory.sql": "753bf8455b46c2fa768bd848007c092ecb0cd5f36f27c11d5cb237521db4d4b3",
     "src/internal/transport.ts": "3617989569997cb82940658098e4daee829549fe94f5bdb02e86192b446b3b32",
-    "src/internal/introspection.ts": "ff8c5d9d38bd01f70ebfacb3c112686a8c4d0fb32a585d57c02b214a97068437",
+    "src/internal/introspection.ts": "3170c262f4031c07dd1a42f1f142a900d866f850aed2544a6cda329ba3b840d1",
     "src/internal/main.ts": "7836726622c58d9c3684ae8538f7790e92c44713736c87a2f68421a3251d0051",
     "db/migrations/0010_internal_introspection.sql": "3cef3302fd41464735f3df8a5eb27af2f036afa6eee59d2b230b693e397e71fb",
     "db/migrations/0011_membership_attestation.sql": "09e339d3242b1bd7c6b7f88b85e0a04253b821beda198832f70c0433f4e7aa14",
@@ -45,6 +45,7 @@
     "src/auth/outbox.ts": "55b38ab4b02a8a420ed7fc1254e22caa54dc07286386d7d2c78120d4f4981705",
     "db/migrations/0017_auth_delivery_outbox.sql": "422d3362e5d66daeabc3630e4565611275cdaf77e1d1ee02638e2e1e35fb9431",
     "db/migrations/0018_auth_delivery_worker.sql": "61c80b04ee5182c63a0426c7002f4d722ad30e598920c68428d0659cfde96395",
-    "src/auth/delivery-worker.ts": "1cbf26ce39226a6d4cf9388f39f6e024bbaf35900127b3f74d8ab0aa62e6739d"
+    "src/auth/delivery-worker.ts": "1cbf26ce39226a6d4cf9388f39f6e024bbaf35900127b3f74d8ab0aa62e6739d",
+    "db/migrations/0019_student_directory_introspection.sql": "193005f188a798e5c7159756f2a5bb4059ba8b3aad968fda6bf22987581daf67"
   }
 }

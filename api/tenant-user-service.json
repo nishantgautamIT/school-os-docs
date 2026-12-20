@@ -1373,7 +1373,7 @@
                         "format": "password",
                         "minLength": 15,
                         "maxLength": 128,
-                        "description": "15–128 Unicode code points; at most 512 UTF-8 bytes."
+                        "description": "15\u2013128 Unicode code points; at most 512 UTF-8 bytes."
                       }
                     },
                     "required": [
@@ -1849,7 +1849,7 @@
                     "format": "password",
                     "minLength": 15,
                     "maxLength": 128,
-                    "description": "15–128 Unicode code points; at most 512 UTF-8 bytes."
+                    "description": "15\u2013128 Unicode code points; at most 512 UTF-8 bytes."
                   }
                 },
                 "required": [
@@ -2297,7 +2297,8 @@
                         "enum": [
                           "core.school-profile.read.v1",
                           "core.teacher-review-queue.read.v1",
-                          "core.guardian-progress.read.v1"
+                          "core.guardian-progress.read.v1",
+                          "core.student-directory.read.v1"
                         ]
                       },
                       "requestedTenantId": {
@@ -2550,7 +2551,8 @@
                             "core.teacher-review-queue.read.v1",
                             "core.guardian-progress.read.v1",
                             "core.teacher-review.write.v1",
-                            "core.teacher-catchup-review.write.v1"
+                            "core.teacher-catchup-review.write.v1",
+                            "core.student-directory.read.v1"
                           ]
                         },
                         "requestId": {
@@ -2609,7 +2611,8 @@
                             "core.teacher-review-queue.read.v1",
                             "core.guardian-progress.read.v1",
                             "core.teacher-review.write.v1",
-                            "core.teacher-catchup-review.write.v1"
+                            "core.teacher-catchup-review.write.v1",
+                            "core.student-directory.read.v1"
                           ]
                         },
                         "requestId": {
@@ -3078,6 +3081,123 @@
                           "type": "string",
                           "enum": [
                             "learning.review_catchup_pack"
+                          ]
+                        },
+                        "checkedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "decisionExpiresAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "sessionExpiresAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "idleExpiresAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "contractVersion",
+                        "issuer",
+                        "audience",
+                        "routeProfile",
+                        "requestId",
+                        "active",
+                        "allowed",
+                        "decisionId",
+                        "userId",
+                        "tenantId",
+                        "membershipId",
+                        "sessionId",
+                        "securityVersion",
+                        "permissionVersion",
+                        "grantedAction",
+                        "checkedAt",
+                        "decisionExpiresAt",
+                        "sessionExpiresAt",
+                        "idleExpiresAt"
+                      ],
+                      "properties": {
+                        "contractVersion": {
+                          "type": "integer",
+                          "enum": [
+                            1
+                          ]
+                        },
+                        "issuer": {
+                          "type": "string",
+                          "enum": [
+                            "tenant-user-service"
+                          ]
+                        },
+                        "audience": {
+                          "type": "string",
+                          "enum": [
+                            "campus-core-api"
+                          ]
+                        },
+                        "routeProfile": {
+                          "type": "string",
+                          "enum": [
+                            "core.student-directory.read.v1"
+                          ]
+                        },
+                        "requestId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "active": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "allowed": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "decisionId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "userId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "tenantId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "membershipId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "sessionId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "securityVersion": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "permissionVersion": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "grantedAction": {
+                          "type": "string",
+                          "enum": [
+                            "people.student_directory_read"
                           ]
                         },
                         "checkedAt": {
