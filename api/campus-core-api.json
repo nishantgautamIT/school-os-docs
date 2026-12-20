@@ -2399,6 +2399,146 @@
           }
         }
       }
+    },
+    "/v1/schools/{tenantId}/students": {
+      "get": {
+        "operationId": "getStudentDirectory",
+        "summary": "Read a school student directory page",
+        "description": "Private gateway mTLS listener only. Requires current session and the dedicated core.student-directory.read.v1 decision with people.student_directory_read. Core enforces active linked school, transaction-local tenant RLS, bounded keyset pagination, and atomic actor audit. Names and admission numbers are sensitive. Decision is checked at transaction admission; already admitted reads can finish after revocation. No public gateway route exists yet.",
+        "tags": [
+          "Schools"
+        ],
+        "servers": [
+          {
+            "url": "https://127.0.0.1:3442",
+            "description": "Optional private mTLS listener; not publicly routed."
+          }
+        ],
+        "security": [
+          {
+            "CampusSession": []
+          }
+        ],
+        "x-mtls-required": true,
+        "x-client-uri-san": "spiffe://campus/campus-api-gateway",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "afterId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "No-store student page; actor access audited.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "tenantId",
+                    "items",
+                    "hasMore",
+                    "nextAfterId"
+                  ],
+                  "properties": {
+                    "tenantId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "items": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "id",
+                          "admissionNumber",
+                          "legalName",
+                          "status",
+                          "version"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "admissionNumber": {
+                            "type": "string"
+                          },
+                          "legalName": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "registered",
+                              "inactive"
+                            ]
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": 1
+                          }
+                        }
+                      }
+                    },
+                    "hasMore": {
+                      "type": "boolean"
+                    },
+                    "nextAfterId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or query."
+          },
+          "401": {
+            "description": "Missing or expired session."
+          },
+          "403": {
+            "description": "Caller or permission denied."
+          },
+          "404": {
+            "description": "School inactive or unavailable."
+          },
+          "503": {
+            "description": "Identity or database unavailable; fails closed."
+          }
+        }
+      }
     }
   },
   "x-source-repository": "https://github.com/nishantgautamIT/campus-core-api",

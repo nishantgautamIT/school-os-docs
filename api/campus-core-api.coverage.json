@@ -9,13 +9,14 @@
     "GET /v1/schools/{tenantId}/teaching-assignments/{assignmentId}/review-queue",
     "POST /internal/v1/fees/references",
     "POST /v1/schools/{tenantId}/teaching-assignments/{assignmentId}/catchup-packs/{packId}/review",
-    "POST /v1/schools/{tenantId}/teaching-assignments/{assignmentId}/submissions/{submissionId}/review"
+    "POST /v1/schools/{tenantId}/teaching-assignments/{assignmentId}/submissions/{submissionId}/review",
+    "GET /v1/schools/{tenantId}/students"
   ],
   "sources": {
     "src/app.ts": "4543c033a9bd61cad484a923868a0afbdbff6ccb54eac067278e4a349768d62b",
     "src/identity/transport.ts": "7285d69ba267b88e188b48f54ee6ad5a63dd81d726cf1472c12d32060995e60b",
-    "src/identity/client.ts": "1b9f8f2421552a415ee7523e179d5e99e3f6f5749ff9dd560705ff31c271b2e2",
-    "src/identity/school-api.ts": "0f7f3d606119c25089c099964dac177e9b0db33a7580555d3db651f305886757",
+    "src/identity/client.ts": "de38b974ba567f8501f85da60248822093dc34566db09d3cee2415d2ad7d01f4",
+    "src/identity/school-api.ts": "2048fe93ffdaa5ad46457d51512f45cb9f60abb6ff4daa97e4059570e5a0fe1b",
     "src/identity/main.ts": "157f30a8cd39d4a75f6bac6b0ac01734a10f3143de4eb3b3368b910f2661af6e",
     "src/identity/membership-proof.ts": "67df23d495effcf7e6e1fd4477cab10edcdb65d67ae45f5d231f8b7a713fdfe9",
     "src/learning/teacher-api.ts": "d0c426ea43a083b40327b1e6f97749573041882fce7001b35bf5fccac371e5ef",
@@ -35,6 +36,8 @@
     "db/migrations/0018_authenticated_teacher_catchup_review.sql": "9a7656dd2a846535b056c83c853b4473fbdb796530933cf7779ec24d10e88c28",
     "db/migrations/0019_teacher_catchup_receipt_lookup.sql": "a51f926ee101e0be929e14ffa93fc618d8c49d1a95a0e4c3ba22a7ef3f9aa443",
     "src/fees/reference-api.ts": "4c3dcfb3aa136f29d1d33b7b35e51bd159e31672ef2622c90636826ed1e0cfbd",
-    "db/migrations/0020_fee_reference_read.sql": "ae74de1e882afb3d73f8a43212fd9a9a4cb186daa619c4c692bd295aed032088"
+    "db/migrations/0020_fee_reference_read.sql": "ae74de1e882afb3d73f8a43212fd9a9a4cb186daa619c4c692bd295aed032088",
+    "src/people/directory.ts": "d65af1b75fe046fc24325fa0112b61e1a379abfeb61a39a45e8e857241c25b10",
+    "db/migrations/0021_student_directory_read.sql": "59043cdf34c3da7a669128886d3f64a7086ef5bc6ab1a154cadad1f5694732ee"
   }
 }
